@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix submissions hanging forever when the SMTP server stops responding
+
 ## 2.3.0 - 2026-11-12
 
 - Update to Go 1.27.4

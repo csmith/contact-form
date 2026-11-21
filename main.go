@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"html/template"
@@ -16,6 +17,7 @@ import (
 	"time"
 
 	xhttp "chameth.com/x/http"
+	xsmtp "chameth.com/x/smtp"
 	"filippo.io/csrf"
 	"github.com/alexedwards/scs/boltstore"
 	"github.com/alexedwards/scs/v2"
@@ -33,6 +35,10 @@ const (
 	// maxRequestBytes caps form submissions, which are otherwise only limited
 	// by net/http's 10 MB default and may be persisted in the session store.
 	maxRequestBytes = 64 << 10
+
+	// sendTimeout bounds the whole SMTP exchange, so a server that stops
+	// responding can't hold a request open indefinitely.
+	sendTimeout = 30 * time.Second
 )
 
 var (
@@ -86,7 +92,7 @@ var (
 
 func main() {
 	envflag.Parse(envflag.WithPrefix("CONTACT_"))
-	log = slogflags.Logger()
+	log = slogflags.Logger(slogflags.WithSetDefault(true))
 
 	checkFlag(*fromAddress, "from address")
 	checkFlag(*toAddress, "to address")
@@ -169,7 +175,7 @@ func main() {
 	log.Info("Contact form server stopped")
 }
 
-func sendMail(replyTo, message string) bool {
+func sendMail(ctx context.Context, replyTo, message string) bool {
 	auth := smtp.PlainAuth("", *smtpUsername, *smtpPassword, *smtpServer)
 	body := fmt.Sprintf(
 		"To: %s\r\nSubject: %s\r\nReply-to: %s\r\nFrom: Online contact form <%s>\r\n\r\n%s\r\n",
@@ -180,7 +186,10 @@ func sendMail(replyTo, message string) bool {
 		message,
 	)
 	log.Debug("Sending e-mail message", "from", *fromAddress, "to", *toAddress, "subject", *subject, "replyTo", replyTo)
-	err := smtp.SendMail(
+	ctx, cancel := context.WithTimeout(ctx, sendTimeout)
+	defer cancel()
+	err := xsmtp.SendMail(
+		ctx,
 		fmt.Sprintf("%s:%d", *smtpServer, *smtpPort),
 		auth,
 		*fromAddress,
@@ -188,6 +197,11 @@ func sendMail(replyTo, message string) bool {
 		[]byte(body),
 	)
 	if err != nil {
+		if errors.Is(context.Cause(ctx), context.Canceled) {
+			// The visitor went away, which says nothing about the SMTP server.
+			log.Info("Visitor disconnected while sending e-mail", "error", err)
+			return false
+		}
 		log.Error("Unable to send e-mail", "error", err)
 		hc.mail = err
 		return false
@@ -220,12 +234,12 @@ func handleSubmit(rw http.ResponseWriter, req *http.Request) {
 		log.Debug("Form submitted, presenting captcha", "replyTo", replyTo)
 		beginCaptcha(rw, req, body.String(), replyTo)
 	} else {
-		trySendMail(rw, replyTo, body.String())
+		trySendMail(rw, req, replyTo, body.String())
 	}
 }
 
-func trySendMail(rw http.ResponseWriter, replyTo, body string) {
-	if sendMail(replyTo, body) {
+func trySendMail(rw http.ResponseWriter, req *http.Request, replyTo, body string) {
+	if sendMail(req.Context(), replyTo, body) {
 		log.Debug("Form submitted successfully, redirecting to success handler", "replyTo", replyTo)
 		redirect(rw, "success")
 	} else {

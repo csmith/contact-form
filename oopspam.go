@@ -25,7 +25,7 @@ func checkSpam(rw http.ResponseWriter, req *http.Request, body string, replyTo s
 	if score >= oopspamThreshold {
 		handleSpamFailure(rw, req, body, replyTo, *oopspamSpamHandler)
 	} else {
-		trySendMail(rw, replyTo, body)
+		trySendMail(rw, req, replyTo, body)
 	}
 }
 
@@ -113,7 +113,7 @@ func handleSpamFailure(rw http.ResponseWriter, req *http.Request, body string, r
 		beginCaptcha(rw, req, body, replyTo)
 	case "allow":
 		log.Info("Sending message due to oopspam policy", "replyTo", replyTo)
-		trySendMail(rw, replyTo, body)
+		trySendMail(rw, req, replyTo, body)
 	default:
 		log.Error("Unknown oopspam handler behaviour", "replyTo", replyTo, "handler", handler)
 		redirect(rw, "failure")

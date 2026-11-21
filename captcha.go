@@ -107,5 +107,10 @@ func handleSolve(rw http.ResponseWriter, req *http.Request) {
 	}
 
 	log.Debug("Client presented correct captcha solution, sending mail", "id", captchaId)
-	trySendMail(rw, sessionManager.PopString(req.Context(), replyToKey), sessionManager.PopString(req.Context(), bodyKey))
+	trySendMail(
+		rw,
+		req,
+		sessionManager.PopString(req.Context(), replyToKey),
+		sessionManager.PopString(req.Context(), bodyKey),
+	)
 }
