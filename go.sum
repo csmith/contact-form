@@ -1,5 +1,5 @@
-chameth.com/x v0.0.4 h1:buWBo7TQYB9zcb8859Q+svbqvqX3ImAZF6kgCp89Ns0=
-chameth.com/x v0.0.4/go.mod h1:YBjVjYZSoyLsSTuaIKqeKgYKMPxqZbUbCJE9Ux6IchE=
+chameth.com/x v0.0.5 h1:2iJZISqQuQnpel+e0I2wXIIGWIv1FQenGY3bSfyiEU8=
+chameth.com/x v0.0.5/go.mod h1:YBjVjYZSoyLsSTuaIKqeKgYKMPxqZbUbCJE9Ux6IchE=
 filippo.io/csrf v0.2.1 h1:MdV/y9xOECwJko48lPkH9NaYNpZ6kYfaNlgnZk4k6Uo=
 filippo.io/csrf v0.2.1/go.mod h1:eVfdeENlqr/ErpNx4E5I6a11I1aP0WL/PPkzKD1d960=
 github.com/alexedwards/scs/boltstore v0.0.0-20251002162104-209de6e426de h1:deuu1ljnlilkF0IhOuDBjaDuzsX2NN1H7oZ7XEnrvhE=
