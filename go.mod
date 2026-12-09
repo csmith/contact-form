@@ -3,7 +3,7 @@ module contact-form
 go 1.27.4
 
 require (
-	chameth.com/x v0.0.6
+	chameth.com/x v0.0.7
 	filippo.io/csrf v0.2.1
 	github.com/alexedwards/scs/boltstore v0.0.0-20251002162104-209de6e426de
 	github.com/alexedwards/scs/v2 v2.9.0
@@ -13,4 +13,4 @@ require (
 	go.etcd.io/bbolt v1.5.0
 )
 
-require golang.org/x/sys v0.49.0 // indirect
+require golang.org/x/sys v0.50.0 // indirect
