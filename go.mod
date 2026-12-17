@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	chameth.com/x v0.0.7
 	filippo.io/csrf v0.2.1
-	github.com/alexedwards/scs/boltstore v0.0.0-20251002162104-209de6e426de
+	github.com/alexedwards/scs/boltstore v0.0.0-20261119174900-ed2e92329119
 	github.com/alexedwards/scs/v2 v2.9.0
 	github.com/csmith/envflag/v2 v2.0.0
 	github.com/csmith/slogflags v1.2.0
