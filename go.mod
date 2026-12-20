@@ -3,7 +3,7 @@ module contact-form
 go 1.27.4
 
 require (
-	chameth.com/x v0.0.7
+	chameth.com/x v0.0.8
 	filippo.io/csrf v0.2.1
 	github.com/alexedwards/scs/boltstore v0.0.0-20261119174900-ed2e92329119
 	github.com/alexedwards/scs/v2 v2.9.0
