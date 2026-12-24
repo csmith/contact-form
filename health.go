@@ -26,7 +26,11 @@ func (h *healthCheck) ServeHTTP(rw http.ResponseWriter, _ *http.Request) {
 	}
 
 	now := time.Now().UTC().Format(time.RFC3339Nano)
-	res := response{Status: "pass", Version: "1", Checks: map[string][]check{}}
+	res := response{
+		Status:  "pass",
+		Version: "1",
+		Checks:  map[string][]check{},
+	}
 	for name, err := range map[string]error{"mail": h.mail, "captcha": h.captcha} {
 		c := check{ComponentType: "component", Status: "pass", Time: now}
 		if err != nil {

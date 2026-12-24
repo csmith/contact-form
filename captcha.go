@@ -27,11 +27,7 @@ func showCaptcha(rw http.ResponseWriter, req *http.Request) {
 		sessionManager.Put(req.Context(), captchaKey, captchaId)
 	}
 
-	_ = captchaTemplate.ExecuteTemplate(
-		rw,
-		"captcha.html",
-		nil,
-	)
+	_ = captchaTemplate.ExecuteTemplate(rw, "captcha.html", nil)
 }
 
 func writeCaptchaImage(rw http.ResponseWriter, req *http.Request) {
@@ -43,7 +39,12 @@ func writeCaptchaImage(rw http.ResponseWriter, req *http.Request) {
 
 	rw.Header().Set("Cache-Control", "no-cache")
 	rw.Header().Set("Content-Type", "image/png")
-	if err := captcha.WriteImage(rw, captchaId, captcha.StdWidth, captcha.StdHeight); errors.Is(err, captcha.ErrNotFound) {
+	if err := captcha.WriteImage(
+		rw,
+		captchaId,
+		captcha.StdWidth,
+		captcha.StdHeight,
+	); errors.Is(err, captcha.ErrNotFound) {
 		log.Debug("Client requested image for unknown captcha", "id", captchaId)
 		rw.WriteHeader(http.StatusNotFound)
 		return

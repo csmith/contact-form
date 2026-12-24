@@ -70,10 +70,14 @@ var (
 		"Whether to block messages routed from data centre IP ranges",
 	)
 	oopspamCheckForLength = flag.Bool("oopspam-check-for-length", true, "Whether to check minimum message length")
-	oopspamUrlFriendly    = flag.Bool("oopspam-url-friendly", false, "Whether to reduce the impact of links on spam score")
-	enableHealthCheck     = flag.Bool("enable-health-check", false, "Whether to expose health checks at /_health")
-	port                  = flag.Int("port", 8080, "port to listen on for connections")
-	csrfTrustedOrigins    = flag.String(
+	oopspamUrlFriendly    = flag.Bool(
+		"oopspam-url-friendly",
+		false,
+		"Whether to reduce the impact of links on spam score",
+	)
+	enableHealthCheck  = flag.Bool("enable-health-check", false, "Whether to expose health checks at /_health")
+	port               = flag.Int("port", 8080, "port to listen on for connections")
+	csrfTrustedOrigins = flag.String(
 		"csrf-trusted-origins",
 		"",
 		"Comma-separated list of trusted origins to bypass CSRF checks",
@@ -188,8 +192,7 @@ func sendMail(ctx context.Context, replyTo, message string) bool {
 	log.Debug("Sending e-mail message", "from", *fromAddress, "to", *toAddress, "subject", *subject, "replyTo", replyTo)
 	ctx, cancel := context.WithTimeout(ctx, sendTimeout)
 	defer cancel()
-	err := xsmtp.SendMail(
-		ctx,
+	err := xsmtp.SendMail(ctx,
 		fmt.Sprintf("%s:%d", *smtpServer, *smtpPort),
 		auth,
 		*fromAddress,
@@ -257,27 +260,15 @@ func showForm(rw http.ResponseWriter, req *http.Request) {
 		}
 	}
 
-	_ = formTemplate.ExecuteTemplate(
-		rw,
-		"form.html",
-		map[string]any{"params": params},
-	)
+	_ = formTemplate.ExecuteTemplate(rw, "form.html", map[string]any{"params": params})
 }
 
 func showSuccess(rw http.ResponseWriter, req *http.Request) {
-	_ = successTemplate.ExecuteTemplate(
-		rw,
-		"success.html",
-		nil,
-	)
+	_ = successTemplate.ExecuteTemplate(rw, "success.html", nil)
 }
 
 func showFailure(rw http.ResponseWriter, req *http.Request) {
-	_ = failureTemplate.ExecuteTemplate(
-		rw,
-		"failure.html",
-		nil,
-	)
+	_ = failureTemplate.ExecuteTemplate(rw, "failure.html", nil)
 }
 
 // redirect keeps relative targets relative, unlike http.Redirect.

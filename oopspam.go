@@ -63,12 +63,7 @@ func oopspamScore(req *http.Request, body string, replyTo string) (int, error) {
 		return 0, fmt.Errorf("marshal request: %w", err)
 	}
 
-	spamReq, err := http.NewRequestWithContext(
-		req.Context(),
-		http.MethodPost,
-		oopspamUrl,
-		bytes.NewReader(payload),
-	)
+	spamReq, err := http.NewRequestWithContext(req.Context(), http.MethodPost, oopspamUrl, bytes.NewReader(payload))
 	if err != nil {
 		return 0, fmt.Errorf("construct request: %w", err)
 	}
